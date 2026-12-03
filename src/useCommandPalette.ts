@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { filterItems } from "./matcher.js";
+import { groupItems } from "./sections/groupItems.js";
 import type {
   CommandPaletteApi,
   PaletteItem,
@@ -21,6 +22,7 @@ export function useCommandPalette(options: UseCommandPaletteOptions): CommandPal
   const [activeIndex, setActiveIndex] = useState(0);
 
   const filtered = useMemo(() => filterItems(items, query), [items, query]);
+  const groups = useMemo(() => groupItems(filtered), [filtered]);
   const activeIndexSafe =
     filtered.length === 0 ? -1 : Math.max(0, Math.min(activeIndex, filtered.length - 1));
   const activeItem = activeIndexSafe === -1 ? null : (filtered[activeIndexSafe] ?? null);
@@ -140,6 +142,7 @@ export function useCommandPalette(options: UseCommandPaletteOptions): CommandPal
     query,
     setQuery,
     items: filtered,
+    groups,
     activeIndex: activeIndexSafe,
     activeItem,
     isEmpty: filtered.length === 0,

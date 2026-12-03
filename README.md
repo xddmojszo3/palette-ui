@@ -49,6 +49,28 @@ Matching is case-insensitive and token based: `npm run` finds "run npm
 scripts" even though the words are reversed. Exact labels rank above prefixes,
 which rank above word starts and keyword hits.
 
+## Sections
+
+Set `section` on items to group results under headings. Groups keep the order
+in which their section first appears, and each entry carries its index in the
+full filtered list so `getItemProps` stays correct:
+
+```tsx
+{palette.groups.map((group) => (
+  <li key={group.section ?? "other"}>
+    {group.section ? <div role="presentation">{group.section}</div> : null}
+    <ul role="group" aria-label={group.section ?? "Other"}>
+      {group.entries.map(({ item, index }) => (
+        <li key={item.id} {...palette.getItemProps(item, index)}>{item.label}</li>
+      ))}
+    </ul>
+  </li>
+))}
+```
+
+Items without a section collect in a single null group. Nesting `role="group"`
+elements inside the listbox is valid and keeps screen reader section names.
+
 ## Accessibility notes
 
 - Follows the WAI-ARIA combobox with listbox popup pattern. The input is the
@@ -74,11 +96,11 @@ which rank above word starts and keyword hits.
 | `loop` | `boolean` | `true` | Wrap keyboard movement at the ends. |
 | `onEscape` | `() => void` | none | Called on Escape, after clearing a non-empty query. |
 
-`PaletteItem` is `{ id: string; label: string; keywords?: string[]; description?: string; disabled?: boolean }`.
+`PaletteItem` is `{ id: string; label: string; keywords?: string[]; description?: string; section?: string; disabled?: boolean }`.
 
-The return value contains `query`, `setQuery`, `items`, `activeIndex`,
-`activeItem`, `isEmpty`, `getInputProps`, `getListProps`, `getItemProps`,
-`moveNext`, `movePrevious`, `selectActive` and `clear`.
+The return value contains `query`, `setQuery`, `items`, `groups`,
+`activeIndex`, `activeItem`, `isEmpty`, `getInputProps`, `getListProps`,
+`getItemProps`, `moveNext`, `movePrevious`, `selectActive` and `clear`.
 
 Spread `getInputProps()` onto an `<input>`, `getListProps()` onto the listbox
 element, and `getItemProps(item, index)` onto each option. Pass the original
