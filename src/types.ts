@@ -9,8 +9,22 @@ export interface PaletteItem {
   keywords?: string[];
   /** Secondary text rendered by the consumer. */
   description?: string;
+  /** Optional grouping label; results with the same section are grouped. */
+  section?: string;
   /** Skipped by keyboard navigation and ignored on click. */
   disabled?: boolean;
+}
+
+export interface PaletteGroupEntry {
+  item: PaletteItem;
+  /** Index into the full filtered list, for `getItemProps`. */
+  index: number;
+}
+
+export interface PaletteGroup {
+  /** Null for items without a section. */
+  section: string | null;
+  entries: PaletteGroupEntry[];
 }
 
 export interface UseCommandPaletteOptions {
@@ -44,6 +58,8 @@ export interface CommandPaletteApi {
   setQuery: (value: string) => void;
   /** Filtered and score-ordered items. */
   items: PaletteItem[];
+  /** Filtered items grouped by `section`, in first-appearance order. */
+  groups: PaletteGroup[];
   /** Index into `items`, or -1 when nothing matches. */
   activeIndex: number;
   activeItem: PaletteItem | null;
